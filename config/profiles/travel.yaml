@@ -1,0 +1,21 @@
+name: Travel
+description: Dynamic travel and destination videos
+
+clips:
+  min_duration: 2.0
+  max_duration: 5.0
+
+color:
+  brightness: 0.02
+  contrast: 1.08
+  saturation: 1.15
+  gamma: 1.02
+
+transitions:
+  type: fade
+  duration: 0.4
+
+music:
+  min_bpm: 90
+  max_bpm: 130
+  volume: 0.85

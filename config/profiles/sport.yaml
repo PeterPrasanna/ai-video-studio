@@ -1,0 +1,21 @@
+name: Sport
+description: Action and dynamic sports videos
+
+clips:
+  min_duration: 0.5
+  max_duration: 2.0
+
+color:
+  brightness: 0.01
+  contrast: 1.20
+  saturation: 1.15
+  gamma: 1.0
+
+transitions:
+  type: fade
+  duration: 0.15
+
+music:
+  min_bpm: 120
+  max_bpm: 170
+  volume: 0.90

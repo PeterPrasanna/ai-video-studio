@@ -4,7 +4,7 @@ project:
   version: "0.1.0"
 
 video:
-  style: food
+  style: travel
   duration: 30
   width: 1080
   height: 1920

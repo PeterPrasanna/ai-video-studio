@@ -1,0 +1,21 @@
+name: Lifestyle
+description: Daily life and vlog videos
+
+clips:
+  min_duration: 2.0
+  max_duration: 4.0
+
+color:
+  brightness: 0.02
+  contrast: 1.02
+  saturation: 1.05
+  gamma: 1.03
+
+transitions:
+  type: fade
+  duration: 0.5
+
+music:
+  min_bpm: 70
+  max_bpm: 110
+  volume: 0.75

@@ -1,0 +1,21 @@
+name: Custom
+description: User-defined editing profile
+
+clips:
+  min_duration: 2.0
+  max_duration: 4.0
+
+color:
+  brightness: 0.0
+  contrast: 1.0
+  saturation: 1.0
+  gamma: 1.0
+
+transitions:
+  type: fade
+  duration: 0.3
+
+music:
+  min_bpm: 60
+  max_bpm: 180
+  volume: 0.80

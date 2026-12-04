@@ -1,0 +1,21 @@
+name: Food
+description: Restaurant and culinary videos
+
+clips:
+  min_duration: 1.0
+  max_duration: 3.0
+
+color:
+  brightness: 0.03
+  contrast: 1.12
+  saturation: 1.20
+  gamma: 1.05
+
+transitions:
+  type: fade
+  duration: 0.25
+
+music:
+  min_bpm: 100
+  max_bpm: 140
+  volume: 0.80

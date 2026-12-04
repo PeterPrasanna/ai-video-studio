@@ -16,3 +16,6 @@ PyYAML==6.0.4
 rich==15.0.0
 typing-inspection==0.4.5
 typing_extensions==4.16.0
+
+librosa>=0.11,<0.12
+soundfile

@@ -61,3 +61,32 @@ class ClipAnalysis:
     @property
     def duration(self) -> float:
         return self.end - self.start
+
+
+@dataclass(frozen=True)
+class MusicMetadata:
+    path: Path
+    duration: float
+    sample_rate: int
+    channels: int
+
+
+@dataclass(frozen=True)
+class BeatAnalysis:
+    bpm: float
+    beats: tuple[float, ...]
+    duration: float
+
+    @property
+    def beat_count(self) -> int:
+        return len(self.beats)
+
+    @property
+    def beat_interval(self) -> float:
+        return 60.0 / self.bpm if self.bpm > 0 else 0.0
+
+@dataclass(frozen=True)
+class MusicSelection:
+    track: MusicMetadata
+    analysis: BeatAnalysis
+    score: float

@@ -3,7 +3,12 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 from time import perf_counter
+from pathlib import Path
 
+from src.music_loader import MusicLoader
+from src.beat_detector import BeatDetector
+from src.music_selector import MusicSelector
+from src.audio_editor import AudioEditor
 from src.config import load_settings
 from src.video_loader import VideoLoader
 from src.clip_selector import ClipSelector
@@ -12,6 +17,12 @@ from src.renderer import VideoRenderer
 from src.analyzer import VideoAnalyzer
 from src.quality_scorer import QualityScorer
 from src.smart_selector import SmartSelector
+from src.cli import (
+    parse_args,
+    apply_cli_settings,
+    build_output_filename,
+)
+from src.profile_manager import ProfileManager
 
 
 console = Console()
@@ -19,7 +30,65 @@ console = Console()
 
 def main() -> int:
 
+    
+    args = parse_args()
+
+    profile_manager = ProfileManager()
+
+    if args.list_categories:
+        console.print("[bold]Available categories[/bold]")
+
+        for category in profile_manager.available_profiles():
+            profile = profile_manager.load(category)
+
+            console.print(
+                f"[cyan]{category}[/cyan] "
+                f"- {profile.description}"
+            )
+
+        return 0
+
     settings = load_settings()
+
+    settings = apply_cli_settings(settings, args)
+
+    profile = profile_manager.load(settings.video.style)
+
+    settings.clips = profile.clips.model_copy(deep=True)
+
+    try:
+        filename = build_output_filename(
+            args.name,
+            settings.video.style,
+        )
+    except ValueError as error:
+        console.print(f"[red]{error}[/red]")
+        return 1
+
+    console.print(
+        f"[cyan]Output filename:[/cyan] {filename}"
+    )
+
+    console.print(
+        f"[cyan]Category:[/cyan] {profile.name}"
+    )
+
+    console.print(
+        f"[cyan]Target duration:[/cyan] "
+        f"{settings.video.duration}s"
+    )
+
+    console.print(
+        f"[cyan]Resolution:[/cyan] "
+        f"{settings.video.width}x{settings.video.height}"
+    )
+
+    console.print(
+        f"[cyan]Clip duration:[/cyan] "
+        f"{settings.clips.min_duration}s - "
+        f"{settings.clips.max_duration}s"
+    )
+
 
     console.print(
         Panel.fit(
@@ -195,6 +264,77 @@ def main() -> int:
         )
 
 
+    # Music selection
+    selected_music = None
+    music_analysis = None
+
+    music_volume = (
+        args.volume
+        if args.volume is not None
+        else profile.music.volume
+    )
+
+    if not args.no_music:
+
+        console.rule("[bold cyan]Music Selection")
+
+        music_loader = MusicLoader(settings.paths.music)
+
+        if args.music == "auto":
+
+            tracks = music_loader.load(
+                settings.video.style
+            )
+
+            music_selector = MusicSelector(
+                detector=BeatDetector(),
+                profile=profile.music,
+                target_duration=selected_duration,
+            )
+
+            selection = music_selector.select(tracks)
+
+            if selection is not None:
+                selected_music = selection.track.path
+                music_analysis = selection.analysis
+
+        else:
+
+            selected_music = Path(args.music)
+
+            try:
+                music_loader.probe_music(selected_music)
+            except Exception as error:
+                console.print(
+                    f"Invalid music file: {error}",
+                    style="red",
+                    markup=False,
+                )
+                return 1
+
+        if selected_music is not None:
+
+            console.print(
+                f"Selected music: {selected_music.name}",
+                style="green",
+                markup=False,
+            )
+
+            if music_analysis is not None:
+                console.print(
+                    f"BPM: {music_analysis.bpm:.2f}"
+                )
+
+            console.print(
+                f"Volume: {music_volume * 100:.0f}%"
+            )
+
+        else:
+            console.print(
+                "[yellow]No suitable music found. "
+                "Continuing without music.[/yellow]"
+            )
+
     # Video editing
     console.rule("[bold cyan]Video Editing")
 
@@ -212,12 +352,30 @@ def main() -> int:
 
         output_path = renderer.render(
             rendered_clips,
-            filename=(
-                "video_v2.mp4"
-                if settings.features.smart_selection
-                else "video.mp4"
-            ),
+            filename=filename,
         )
+
+        # Audio integration
+        if selected_music is not None:
+
+            console.rule("[bold cyan]Audio Integration")
+
+            audio_editor = AudioEditor()
+
+            video_metadata = loader.probe_video(
+                output_path
+            )
+
+            output_path = audio_editor.add_music(
+                video_path=output_path,
+                music_path=selected_music,
+                duration=video_metadata.duration,
+                volume=music_volume,
+            )
+
+            console.print(
+                "[green]Music successfully added[/green]"
+            )
 
         # Validate the final video
         metadata = loader.probe_video(output_path)
@@ -233,6 +391,16 @@ def main() -> int:
 
         summary.add_column("Property")
         summary.add_column("Value", style="green")
+
+        summary.add_row(
+            "Category",
+            profile.name,
+        )
+
+        summary.add_row(
+            "Encoder",
+            editor.encoder,
+        )
 
         summary.add_row(
             "File",
@@ -267,6 +435,25 @@ def main() -> int:
         summary.add_row(
             "Processing time",
             f"{elapsed:.2f}s",
+        )
+
+        summary.add_row(
+            "Music",
+            selected_music.name
+            if selected_music is not None
+            else "None",
+        )
+
+        summary.add_row(
+            "Audio",
+            "Yes" if metadata.has_audio else "No",
+        )
+
+        summary.add_row(
+            "BPM",
+            f"{music_analysis.bpm:.2f}"
+            if music_analysis is not None
+            else "N/A",
         )
 
         console.print(summary)
