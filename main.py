@@ -9,6 +9,9 @@ from src.video_loader import VideoLoader
 from src.clip_selector import ClipSelector
 from src.editor import VideoEditor
 from src.renderer import VideoRenderer
+from src.analyzer import VideoAnalyzer
+from src.quality_scorer import QualityScorer
+from src.smart_selector import SmartSelector
 
 
 console = Console()
@@ -85,7 +88,63 @@ def main() -> int:
         max_duration=settings.clips.max_duration,
     )
 
-    clips = selector.select(videos)
+    
+    if settings.features.smart_selection:
+
+        console.rule("[bold cyan]Smart Analysis")
+
+        analyzer = VideoAnalyzer(settings.analysis)
+        scorer = QualityScorer(settings.analysis)
+
+        candidates = []
+
+        for video in videos:
+
+            console.print(
+                f"[cyan]Analyzing {video.path.name}[/cyan]"
+            )
+
+            frames = analyzer.analyze_video(video.path)
+
+            start = 0.0
+
+            while start < video.duration:
+
+                end = min(
+                    start + settings.clips.max_duration,
+                    video.duration,
+                )
+
+                if end - start < settings.clips.min_duration:
+                    break
+
+                analysis = scorer.score_clip(
+                    video.path,
+                    start,
+                    end,
+                    frames,
+                )
+
+                candidates.append(analysis)
+
+                start = end
+
+        smart_selector = SmartSelector(settings)
+
+        clips = smart_selector.select(candidates)
+
+        console.print(
+            f"Candidates analyzed: {len(candidates)}"
+        )
+
+        console.print(
+            f"Smart clips selected: {len(clips)}"
+        )
+
+    else:
+
+        clips = selector.select(videos)
+
 
     if not clips:
         console.print("[red]No clips selected[/red]")
@@ -98,6 +157,7 @@ def main() -> int:
     clip_table.add_column("Start")
     clip_table.add_column("End")
     clip_table.add_column("Duration")
+    clip_table.add_column("Score")
 
     for index, clip in enumerate(clips, start=1):
 
@@ -107,6 +167,7 @@ def main() -> int:
             f"{clip.start:.2f}s",
             f"{clip.end:.2f}s",
             f"{clip.duration:.2f}s",
+            f"{clip.score:.2f}",
         )
 
     console.print(clip_table)
@@ -151,7 +212,11 @@ def main() -> int:
 
         output_path = renderer.render(
             rendered_clips,
-            filename="food_montage.mp4",
+            filename=(
+                "video_v2.mp4"
+                if settings.features.smart_selection
+                else "video.mp4"
+            ),
         )
 
         # Validate the final video

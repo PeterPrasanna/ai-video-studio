@@ -36,3 +36,28 @@ class VideoClip:
     @property
     def duration(self) -> float:
         return self.end - self.start
+
+
+@dataclass(frozen=True)
+class FrameAnalysis:
+    timestamp: float
+    sharpness: float
+    brightness: float
+    contrast: float
+    is_blurry: bool
+
+
+@dataclass(frozen=True)
+class ClipAnalysis:
+    source: Path
+    start: float
+    end: float
+    sharpness: float
+    brightness: float
+    contrast: float
+    blur_ratio: float
+    score: float
+
+    @property
+    def duration(self) -> float:
+        return self.end - self.start
