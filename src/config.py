@@ -42,6 +42,9 @@ class EncodingConfig(BaseModel):
     crf: int = Field(default=20, ge=0, le=51)
     threads: int = Field(default=4, gt=0)
     hardware_acceleration: bool = False
+    hardware_codec: Literal["h264_qsv"] = "h264_qsv"
+    hardware_quality: int = Field(default=23, ge=1, le=51)
+    fallback_to_cpu: bool = True
 
 
 class PathsConfig(BaseModel):
@@ -91,11 +94,9 @@ class AnalysisConfig(BaseModel):
     sharpness_reference: float = Field(
         default=5000.0, gt=0
     )
-
     ideal_brightness: float = Field(
         default=115, gt=0, lt=255
     )
-
     max_blur_ratio: float = Field(
         default=0.30, ge=0, le=1
     )

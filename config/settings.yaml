@@ -20,7 +20,10 @@ encoding:
   preset: fast
   crf: 20
   threads: 4
-  hardware_acceleration: false
+  hardware_acceleration: true
+  hardware_codec: h264_qsv
+  hardware_quality: 23
+  fallback_to_cpu: true
 
 paths:
   input: input
