@@ -59,6 +59,55 @@ class FeaturesConfig(BaseModel):
     transitions: bool = False
 
 
+class QualityWeights(BaseModel):
+    sharpness: float = Field(default=0.50, ge=0, le=1)
+    brightness: float = Field(default=0.30, ge=0, le=1)
+    contrast: float = Field(default=0.20, ge=0, le=1)
+
+    @model_validator(mode="after")
+    def validate_weights(self):
+        total = (
+            self.sharpness
+            + self.brightness
+            + self.contrast
+        )
+
+        if abs(total - 1.0) > 1e-6:
+            raise ValueError("Quality weights must sum to 1")
+
+        return self
+
+
+class AnalysisConfig(BaseModel):
+    sample_fps: float = Field(default=2, gt=0)
+    resize_width: int = Field(default=480, gt=0)
+    blur_threshold: float = Field(default=80, gt=0)
+    min_brightness: float = Field(default=40, ge=0, le=255)
+    max_brightness: float = Field(default=220, ge=0, le=255)
+    min_quality_score: float = Field(default=50, ge=0, le=100)
+    weights: QualityWeights = Field(
+        default_factory=QualityWeights
+    )
+    sharpness_reference: float = Field(
+        default=5000.0, gt=0
+    )
+
+    ideal_brightness: float = Field(
+        default=115, gt=0, lt=255
+    )
+
+    max_blur_ratio: float = Field(
+        default=0.30, ge=0, le=1
+    )
+
+    @model_validator(mode="after")
+    def validate_brightness(self):
+        if self.min_brightness >= self.max_brightness:
+            raise ValueError("Invalid brightness range")
+
+        return self
+
+
 class Settings(BaseModel):
     project: ProjectConfig
     video: VideoConfig
@@ -66,6 +115,9 @@ class Settings(BaseModel):
     encoding: EncodingConfig
     paths: PathsConfig
     features: FeaturesConfig
+    analysis: AnalysisConfig = Field(
+        default_factory=AnalysisConfig
+    )
 
 
 def load_settings(
