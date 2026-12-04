@@ -1,0 +1,36 @@
+
+project:
+  name: AI Video Studio
+  version: "0.1.0"
+
+video:
+  style: food
+  duration: 30
+  width: 1080
+  height: 1920
+  fps: 30
+  format: mp4
+
+clips:
+  min_duration: 2
+  max_duration: 4
+
+encoding:
+  codec: libx264
+  preset: fast
+  crf: 20
+  threads: 4
+  hardware_acceleration: false
+
+paths:
+  input: input
+  output: output
+  temp: temp
+  music: assets/music
+
+features:
+  smart_selection: false
+  blur_detection: false
+  beat_sync: false
+  color_correction: false
+  transitions: false

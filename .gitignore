@@ -1,0 +1,41 @@
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+
+# IDE
+.idea/
+.vscode/
+
+# Environment
+.env
+.env.local
+
+# Media files
+input/*
+output/*
+temp/*
+assets/music/*
+assets/fonts/*
+
+# Keep directories
+!.gitkeep
+
+# Logs
+*.log
+
+# AI models
+models/
+*.gguf
+*.onnx
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Test videos
+test_qsv.mp4
+test_cpu.mp4
